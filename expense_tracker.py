@@ -1,11 +1,13 @@
 from mimetypes import init
+import mimetypes    
 from fastmcp import FastMCP
 import os
 import sqlite3
-
+import json
 DATABASE_PATH =os.path.join(os.path.dirname(__file__), "expenses.db")
+CATEGORIES_PATH =os.path.join(os.path.dirname(__file__), "categories.json")
 
-mcp = FastMCP(name="Expense Tracker MCP Server")
+mcp = FastMCP(name="Expense Tracker Local Server")
 
 def init_db():
     """Initialize the database."""
@@ -77,5 +79,10 @@ def summarize_expenses(start_date, end_date,category=None):
         cols=[d[0] for d in res.description]
         return [dict(zip(cols,row)) for row in res.fetchall()]
         
+@mcp.resource("expense://categories",mime_type="application/json")
+def get_categories():
+    """Get the categories of the expenses."""
+    with open(CATEGORIES_PATH,"r") as f:
+        return f.read()
 if __name__ == "__main__":
     mcp.run()
